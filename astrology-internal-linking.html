@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astrology Website — Internal Linking Architecture</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0d1a; color: #e8e8f0; line-height: 1.5; }
+
+/* ─── COLOUR LEGEND ─────────────────────────────────────────── */
+:root {
+  --home:     #FFD700;
+  --calc:     #4CAF50;
+  --synastry: #4A90E2;
+  --natal:    #9B59B6;
+  --compat:   #E74C3C;
+  --combos:   #F39C12;
+  --vertex:   #1ABC9C;
+  --subhub:   rgba(255,255,255,0.06);
+  --border:   rgba(255,255,255,0.12);
+}
+
+/* ─── PAGE HEADER ───────────────────────────────────────────── */
+.page-header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: linear-gradient(135deg, #0d0d1a 0%, #1a1a35 100%);
+  border-bottom: 1px solid var(--border);
+}
+.page-header h1 { font-size: 2rem; color: var(--home); letter-spacing: 1px; }
+.page-header p  { margin-top: 8px; color: #aaa; font-size: 0.95rem; }
+
+/* ─── LEGEND ────────────────────────────────────────────────── */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center; padding: 20px;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; color: #ccc;
+}
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+/* ─── SECTION LABELS ────────────────────────────────────────── */
+.tier-label {
+  text-align: center; font-size: 0.72rem; letter-spacing: 2px;
+  text-transform: uppercase; color: #666; padding: 24px 0 8px;
+}
+
+/* ─── HOMEPAGE NODE ─────────────────────────────────────────── */
+.homepage-row {
+  display: flex; justify-content: center; padding: 0 20px 0;
+}
+.homepage-node {
+  background: var(--home);
+  color: #000;
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 10px;
+  padding: 14px 40px;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(255,215,0,0.3);
+  position: relative;
+}
+.homepage-node small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.7; margin-top: 2px; }
+
+/* ─── CONNECTOR ARROW DOWN ──────────────────────────────────── */
+.connector { display: flex; justify-content: center; padding: 4px 0; }
+.connector .line {
+  width: 2px; background: rgba(255,255,255,0.2);
+  position: relative;
+}
+.connector .line::after {
+  content: '▼'; color: rgba(255,255,255,0.25);
+  position: absolute; bottom: -12px; left: 50%;
+  transform: translateX(-50%); font-size: 10px;
+}
+
+/* ─── CATEGORY HUBS GRID ────────────────────────────────────── */
+.hubs-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  padding: 20px 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+.hub-card {
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  border: 2px solid;
+  position: relative;
+  cursor: default;
+}
+.hub-card small { display: block; font-weight: 400; font-size: 0.7rem; opacity: 0.75; margin-top: 4px; line-height: 1.3; }
+.hub-card.calc     { border-color: var(--calc);     color: var(--calc);     background: rgba(76,175,80,0.08); }
+.hub-card.synastry { border-color: var(--synastry); color: var(--synastry); background: rgba(74,144,226,0.08); }
+.hub-card.natal    { border-color: var(--natal);    color: var(--natal);    background: rgba(155,89,182,0.08); }
+.hub-card.compat   { border-color: var(--compat);   color: var(--compat);   background: rgba(231,76,60,0.08); }
+.hub-card.combos   { border-color: var(--combos);   color: var(--combos);   background: rgba(243,156,18,0.08); }
+.hub-card.vertex   { border-color: var(--vertex);   color: var(--vertex);   background: rgba(26,188,156,0.08); }
+
+/* ─── DETAIL SECTION (sub-hubs + pages) ─────────────────────── */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  padding: 0 16px 30px;
+  max-width: 1600px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.category-col { display: flex; flex-direction: column; gap: 10px; }
+
+.subhub-block {
+  background: var(--subhub);
+  border: 1px solid var(--border);
+  border-left: 3px solid;
+  border-radius: 8px;
+  padding: 10px;
+}
+.subhub-block.calc     { border-left-color: var(--calc); }
+.subhub-block.synastry { border-left-color: var(--synastry); }
+.subhub-block.natal    { border-left-color: var(--natal); }
+.subhub-block.compat   { border-left-color: var(--compat); }
+.subhub-block.combos   { border-left-color: var(--combos); }
+.subhub-block.vertex   { border-left-color: var(--vertex); }
+
+.subhub-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.subhub-title.calc     { color: var(--calc); }
+.subhub-title.synastry { color: var(--synastry); }
+.subhub-title.natal    { color: var(--natal); }
+.subhub-title.compat   { color: var(--compat); }
+.subhub-title.combos   { color: var(--combos); }
+.subhub-title.vertex   { color: var(--vertex); }
+
+.page-list { list-style: none; }
+.page-list li {
+  font-size: 0.7rem;
+  padding: 3px 0 3px 10px;
+  color: #ccc;
+  border-left: 1px solid rgba(255,255,255,0.1);
+  margin-left: 4px;
+  line-height: 1.4;
+  position: relative;
+}
+.page-list li::before {
+  content: '→';
+  position: absolute;
+  left: -2px;
+  color: rgba(255,255,255,0.25);
+  font-size: 0.65rem;
+}
+.page-list li.cross-linked::after {
+  content: '⇄';
+  margin-left: 5px;
+  color: var(--home);
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
+
+/* ─── CROSS-LINK SECTION ────────────────────────────────────── */
+.section {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+.section h2 {
+  font-size: 1.1rem;
+  color: var(--home);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+
+.cross-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+.cross-table th {
+  background: rgba(255,215,0,0.08);
+  color: var(--home);
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.cross-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  color: #ccc;
+  vertical-align: top;
+}
+.cross-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.cross-table td:first-child { font-weight: 600; color: #e0e0e0; width: 22%; }
+.cross-table td:nth-child(2) { width: 28%; }
+.cross-table .tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin: 2px 2px 2px 0;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.tag.calc     { border: 1px solid var(--calc);     color: var(--calc); }
+.tag.synastry { border: 1px solid var(--synastry); color: var(--synastry); }
+.tag.natal    { border: 1px solid var(--natal);    color: var(--natal); }
+.tag.compat   { border: 1px solid var(--compat);   color: var(--compat); }
+.tag.combos   { border: 1px solid var(--combos);   color: var(--combos); }
+.tag.vertex   { border: 1px solid var(--vertex);   color: var(--vertex); }
+
+/* ─── URL SLUG TABLE ────────────────────────────────────────── */
+.slug-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.73rem;
+}
+.slug-table th {
+  background: rgba(255,255,255,0.05);
+  color: #bbb;
+  padding: 8px 12px;
+  text-align: left;
+  border: 1px solid var(--border);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 1px;
+}
+.slug-table td {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  color: #ccc;
+  vertical-align: top;
+}
+.slug-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.slug-table td:nth-child(2) { font-family: monospace; color: #7fba00; font-size: 0.72rem; }
+.slug-table td:nth-child(3) { color: #888; font-size: 0.68rem; }
+
+/* ─── IMPL GUIDE ────────────────────────────────────────────── */
+.impl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.impl-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.impl-card h3 { color: var(--home); font-size: 0.85rem; margin-bottom: 10px; }
+.impl-card ol, .impl-card ul { padding-left: 18px; }
+.impl-card li { font-size: 0.75rem; color: #bbb; margin-bottom: 6px; line-height: 1.4; }
+.impl-card li strong { color: #e0e0e0; }
+
+/* ─── FLOW DIAGRAM ARROWS ───────────────────────────────────── */
+.flow-section {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 16px 30px;
+}
+.flow-section h2 {
+  font-size: 1.1rem;
+  color: var(--home);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.flow-node {
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.flow-arrow {
+  color: rgba(255,255,255,0.3);
+  font-size: 1rem;
+  padding: 0 6px;
+}
+.flow-desc { font-size: 0.68rem; color: #888; margin-left: 8px; }
+
+@media (max-width: 1100px) {
+  .hubs-grid, .detail-grid { grid-template-columns: repeat(3, 1fr); }
+  .impl-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  .hubs-grid, .detail-grid { grid-template-columns: 1fr; }
+  .impl-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════════════════ -->
+<div class="page-header">
+  <h1>Astrology Website — Internal Linking Architecture</h1>
+  <p>Full SEO hub-and-spoke structure · 100 pages · 0 orphans · 6 categories</p>
+</div>
+
+<!-- ─── LEGEND ──────────────────────────────────────────────── -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--home)"></div> Homepage</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--calc)"></div> Calculators &amp; Tools</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--synastry)"></div> Synastry Aspects</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--natal)"></div> Natal Chart Placements</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--compat)"></div> Compatibility</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--combos)"></div> Sun &amp; Moon Combos</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--vertex)"></div> Vertex &amp; Part of Fortune</div>
+  <div class="legend-item" style="margin-left:20px;"><span style="color:var(--home)">⇄</span>&nbsp; Cross-linked to another category</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TIER 0 — HOMEPAGE
+════════════════════════════════════════════════════════════ -->
+<div class="tier-label">TIER 0 — HOMEPAGE</div>
+<div class="homepage-row">
+  <div class="homepage-node">
+    🌟 Homepage
+    <small>/  &nbsp;|&nbsp; Links out to all 6 category hubs + featured calculators</small>
+  </div>
+</div>
+
+<div class="connector"><div class="line" style="height:28px"></div></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TIER 1 — CATEGORY HUB PAGES
+════════════════════════════════════════════════════════════ -->
+<div class="tier-label">TIER 1 — CATEGORY HUB PAGES (6 hubs)</div>
+<div class="hubs-grid">
+  <div class="hub-card calc">
+    Calculators &amp; Tools
+    <small>/calculators/<br>11 pages beneath</small>
+  </div>
+  <div class="hub-card synastry">
+    Synastry Aspects
+    <small>/synastry/<br>34 pages · 6 sub-hubs</small>
+  </div>
+  <div class="hub-card natal">
+    Natal Chart Placements
+    <small>/natal-chart/<br>21 pages · 4 sub-hubs</small>
+  </div>
+  <div class="hub-card compat">
+    Compatibility
+    <small>/compatibility/<br>12 pages · 2 sub-hubs</small>
+  </div>
+  <div class="hub-card combos">
+    Sun &amp; Moon Combos
+    <small>/sun-moon-combos/<br>6 pages</small>
+  </div>
+  <div class="hub-card vertex">
+    Vertex &amp; Part of Fortune
+    <small>/vertex-fortune/<br>4 pages</small>
+  </div>
+</div>
+
+<div class="connector"><div class="line" style="height:20px"></div></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TIER 2 & 3 — SUB-HUBS + INDIVIDUAL PAGES
+════════════════════════════════════════════════════════════ -->
+<div class="tier-label">TIER 2 — SUB-HUBS &nbsp;|&nbsp; TIER 3 — INDIVIDUAL PAGES</div>
+<div class="detail-grid">
+
+  <!-- ── COLUMN 1: CALCULATORS ──────────────────────────────── -->
+  <div class="category-col">
+    <div class="subhub-block calc">
+      <div class="subhub-title calc">All Calculators</div>
+      <ul class="page-list">
+        <li>birth chart calculator</li>
+        <li class="cross-linked">love compatibility calculator</li>
+        <li class="cross-linked">north node calculator</li>
+        <li class="cross-linked">chiron calculator</li>
+        <li class="cross-linked">part of fortune calculator</li>
+        <li class="cross-linked">venus sign calculator</li>
+        <li class="cross-linked">lilith calculator</li>
+        <li class="cross-linked">ascendent calculator</li>
+        <li class="cross-linked">vertex calculator astrology</li>
+        <li>moon sign calculator</li>
+        <li>sun sign calculator</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── COLUMN 2: SYNASTRY ─────────────────────────────────── -->
+  <div class="category-col">
+    <div class="subhub-block synastry">
+      <div class="subhub-title synastry">Synastry Hub Page</div>
+      <ul class="page-list"><li>synastry chart (overview)</li></ul>
+    </div>
+
+    <div class="subhub-block synastry">
+      <div class="subhub-title synastry">Venus Synastry</div>
+      <ul class="page-list">
+        <li>venus conjunct mars synastry</li>
+        <li>venus trine pluto synastry</li>
+        <li>venus trine mars synastry</li>
+        <li>venus square mars synastry</li>
+        <li>venus in 7th house synastry</li>
+        <li>venus in 12th house synastry</li>
+        <li>venus in 10th house synastry</li>
+        <li>venus in 1st house synastry</li>
+        <li>venus in 5th house synastry</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block synastry">
+      <div class="subhub-title synastry">Mars Synastry</div>
+      <ul class="page-list">
+        <li>mars opposite venus synastry</li>
+        <li>mars in 7th house synastry</li>
+        <li>mars in 1st house synastry</li>
+        <li>mars in 12th house synastry</li>
+        <li>mars in 8th house synastry</li>
+        <li>mars in 5th house synastry</li>
+        <li>mars in 4th house synastry</li>
+        <li>mars in 2nd house synastry</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block synastry">
+      <div class="subhub-title synastry">Moon Synastry</div>
+      <ul class="page-list">
+        <li>moon in 7th house synastry</li>
+        <li>moon trine venus synastry</li>
+        <li>moon in 1st house synastry</li>
+        <li>moon in 5th house synastry</li>
+        <li>moon in 4th house synastry</li>
+        <li>moon in 11th house synastry</li>
+        <li>moon in 3rd house synastry</li>
+        <li>moon in 10th house synastry</li>
+        <li>moon in 2nd house synastry</li>
+        <li>moon in the 9th house synastry</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block synastry">
+      <div class="subhub-title synastry">Sun Synastry</div>
+      <ul class="page-list">
+        <li>sun conjunct venus synastry</li>
+        <li>sun in 8th house synastry</li>
+        <li>sun in 12th house synastry</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block synastry">
+      <div class="subhub-title synastry">Saturn Synastry</div>
+      <ul class="page-list">
+        <li>saturn in 12th house synastry</li>
+        <li>saturn in 8th house synastry</li>
+        <li>saturn 7th house synastry</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block synastry">
+      <div class="subhub-title synastry">Special Points Synastry</div>
+      <ul class="page-list">
+        <li class="cross-linked">vertex conjunct ascendant synastry</li>
+        <li class="cross-linked">part of fortune conjunct moon synastry</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── COLUMN 3: NATAL ────────────────────────────────────── -->
+  <div class="category-col">
+    <div class="subhub-block natal">
+      <div class="subhub-title natal">Natal Hub Page</div>
+      <ul class="page-list">
+        <li>what is my moon and rising sign</li>
+        <li>lucky astrology placements</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block natal">
+      <div class="subhub-title natal">Lilith Placements</div>
+      <ul class="page-list">
+        <li class="cross-linked">lilith sign (overview)</li>
+        <li>lilith in 10th house</li>
+        <li>lilith in 8th house</li>
+        <li>lilith in 7th house</li>
+        <li>lilith in the 5th house</li>
+        <li>lilith in 12th house</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block natal">
+      <div class="subhub-title natal">8th House Placements</div>
+      <ul class="page-list">
+        <li class="cross-linked">vertex in 8th house</li>
+        <li>venus in 8th house</li>
+        <li>chiron in 8th house</li>
+        <li>moon in 8th house</li>
+        <li>sun in 8th house synastry</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block natal">
+      <div class="subhub-title natal">Ascendant Aspects</div>
+      <ul class="page-list">
+        <li>mars conjunct ascendant natal</li>
+        <li>pluto opposite ascendant</li>
+        <li>jupiter opposite ascendant</li>
+        <li>uranus opposite ascendant natal</li>
+        <li>neptune opposite ascendant natal</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block natal">
+      <div class="subhub-title natal">Other Natal Placements</div>
+      <ul class="page-list">
+        <li>venus square saturn natal</li>
+        <li>mars opposition pluto</li>
+        <li>aquarius venus</li>
+        <li>moon 12th house</li>
+        <li>moon in 6th house</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── COLUMN 4: COMPATIBILITY ────────────────────────────── -->
+  <div class="category-col">
+    <div class="subhub-block compat">
+      <div class="subhub-title compat">Sign Compatibility</div>
+      <ul class="page-list">
+        <li>taurus leo compatibility</li>
+        <li>scorpio and cancer compatibility</li>
+        <li>scorpio virgo compatibility chart</li>
+      </ul>
+    </div>
+
+    <div class="subhub-block compat">
+      <div class="subhub-title compat">Moon Sign Compatibility</div>
+      <ul class="page-list">
+        <li class="cross-linked">moon sign compatibility (overview)</li>
+        <li class="cross-linked">taurus moon and scorpio moon</li>
+        <li class="cross-linked">gemini moon and pisces moon compatibility</li>
+        <li class="cross-linked">scorpio moon pisces moon</li>
+        <li class="cross-linked">scorpio moon and cancer moon compatibility</li>
+        <li class="cross-linked">leo moon and sagittarius moon compatibility</li>
+        <li class="cross-linked">taurus moon compatibility</li>
+        <li class="cross-linked">cancer moon and sagittarius moon compatibility</li>
+        <li class="cross-linked">aries moon and virgo moon compatibility</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── COLUMN 5: SUN & MOON COMBOS ───────────────────────── -->
+  <div class="category-col">
+    <div class="subhub-block combos">
+      <div class="subhub-title combos">Sun &amp; Moon Combos</div>
+      <ul class="page-list">
+        <li>sun and moon rising signs meaning</li>
+        <li class="cross-linked">scorpio moon traits</li>
+        <li class="cross-linked">taurus sun scorpio moon</li>
+        <li class="cross-linked">aries sun cancer moon</li>
+        <li class="cross-linked">scorpio moon aries moon</li>
+        <li class="cross-linked">gemini sun cancer moon</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── COLUMN 6: VERTEX & POF ─────────────────────────────── -->
+  <div class="category-col">
+    <div class="subhub-block vertex">
+      <div class="subhub-title vertex">Vertex &amp; Part of Fortune</div>
+      <ul class="page-list">
+        <li class="cross-linked">vertex in scorpio</li>
+        <li class="cross-linked">vertex in 8th house</li>
+        <li class="cross-linked">vertex conjunct ascendant synastry</li>
+        <li class="cross-linked">part of fortune conjunct moon synastry</li>
+      </ul>
+    </div>
+    <div style="font-size:0.68rem;color:#777;padding:6px 4px;line-height:1.5;">
+      All 4 vertex/POF pages also live under Synastry and Natal hubs where relevant — they are the most cross-linked pages on the site.
+    </div>
+  </div>
+
+</div><!-- /.detail-grid -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CROSS-LINKING RULES TABLE
+════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>Cross-Linking Rules — How Pages Connect Across Categories</h2>
+  <table class="cross-table">
+    <thead>
+      <tr>
+        <th>Page</th>
+        <th>Must link TO (other categories)</th>
+        <th>Reason / SEO logic</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>birth chart calculator</td>
+        <td>
+          <span class="tag natal">what is my moon and rising sign</span>
+          <span class="tag natal">lucky astrology placements</span>
+          <span class="tag combos">sun and moon rising signs meaning</span>
+        </td>
+        <td>User just ran the calculator — show them what their placements mean</td>
+      </tr>
+      <tr>
+        <td>love compatibility calculator</td>
+        <td>
+          <span class="tag compat">moon sign compatibility</span>
+          <span class="tag synastry">synastry chart</span>
+          <span class="tag compat">taurus moon compatibility</span>
+        </td>
+        <td>Post-calculation CTA to deepen compatibility knowledge</td>
+      </tr>
+      <tr>
+        <td>moon sign calculator</td>
+        <td>
+          <span class="tag compat">moon sign compatibility</span>
+          <span class="tag combos">scorpio moon traits</span>
+          <span class="tag synastry">moon synastry sub-hub</span>
+        </td>
+        <td>Feed moon sign pages once user knows their moon sign</td>
+      </tr>
+      <tr>
+        <td>lilith calculator</td>
+        <td>
+          <span class="tag natal">lilith sign</span>
+          <span class="tag natal">lilith in 8th house</span>
+          <span class="tag natal">lilith in 12th house</span>
+        </td>
+        <td>Calculator result → meaning of that placement</td>
+      </tr>
+      <tr>
+        <td>vertex calculator astrology</td>
+        <td>
+          <span class="tag vertex">vertex in 8th house</span>
+          <span class="tag vertex">vertex in scorpio</span>
+          <span class="tag vertex">vertex conjunct ascendant synastry</span>
+        </td>
+        <td>Calculator result → all vertex content cluster</td>
+      </tr>
+      <tr>
+        <td>part of fortune calculator</td>
+        <td>
+          <span class="tag vertex">part of fortune conjunct moon synastry</span>
+          <span class="tag natal">lucky astrology placements</span>
+        </td>
+        <td>POF result feeds both synastry and natal POF content</td>
+      </tr>
+      <tr>
+        <td>chiron calculator</td>
+        <td>
+          <span class="tag natal">chiron in 8th house</span>
+        </td>
+        <td>Only chiron placement page on site — direct link</td>
+      </tr>
+      <tr>
+        <td>venus sign calculator</td>
+        <td>
+          <span class="tag natal">aquarius venus</span>
+          <span class="tag natal">venus in 8th house</span>
+          <span class="tag synastry">venus synastry sub-hub</span>
+        </td>
+        <td>Venus sign → natal meaning + synastry overlay</td>
+      </tr>
+      <tr>
+        <td>vertex conjunct ascendant synastry</td>
+        <td>
+          <span class="tag vertex">vertex in 8th house</span>
+          <span class="tag vertex">vertex in scorpio</span>
+          <span class="tag natal">mars conjunct ascendant natal</span>
+        </td>
+        <td>Vertex pages are a tight cluster; ascendant aspects connect to natal hub</td>
+      </tr>
+      <tr>
+        <td>part of fortune conjunct moon synastry</td>
+        <td>
+          <span class="tag vertex">vertex in 8th house</span>
+          <span class="tag compat">moon sign compatibility</span>
+          <span class="tag calc">part of fortune calculator</span>
+        </td>
+        <td>Cross-listed in Synastry + Vertex; moon aspect links to compat hub</td>
+      </tr>
+      <tr>
+        <td>scorpio moon traits</td>
+        <td>
+          <span class="tag compat">scorpio moon and cancer moon compatibility</span>
+          <span class="tag compat">scorpio moon pisces moon</span>
+          <span class="tag combos">scorpio moon aries moon</span>
+          <span class="tag synastry">moon synastry sub-hub</span>
+        </td>
+        <td>Scorpio moon is a high-intent keyword — link to all related moon content</td>
+      </tr>
+      <tr>
+        <td>taurus sun scorpio moon</td>
+        <td>
+          <span class="tag compat">taurus moon and scorpio moon</span>
+          <span class="tag compat">taurus moon compatibility</span>
+          <span class="tag compat">taurus leo compatibility</span>
+        </td>
+        <td>Sun/moon combo pages link out to the matching compatibility pages</td>
+      </tr>
+      <tr>
+        <td>scorpio and cancer compatibility</td>
+        <td>
+          <span class="tag compat">scorpio moon and cancer moon compatibility</span>
+          <span class="tag synastry">moon in 7th house synastry</span>
+          <span class="tag combos">scorpio moon traits</span>
+        </td>
+        <td>Sign compat → moon sign compat + synastry for depth</td>
+      </tr>
+      <tr>
+        <td>lilith sign (overview)</td>
+        <td>
+          <span class="tag natal">all lilith house pages</span>
+          <span class="tag calc">lilith calculator</span>
+          <span class="tag synastry">synastry hub</span>
+        </td>
+        <td>Pillar page — link down to all 5 house placements + calculator</td>
+      </tr>
+      <tr>
+        <td>moon sign compatibility (overview)</td>
+        <td>
+          <span class="tag calc">moon sign calculator</span>
+          <span class="tag synastry">moon synastry sub-hub</span>
+          <span class="tag combos">scorpio moon traits</span>
+          <span class="tag calc">love compatibility calculator</span>
+        </td>
+        <td>Overview page is a major hub — feed calculators and synastry</td>
+      </tr>
+      <tr>
+        <td>sun in 8th house synastry</td>
+        <td>
+          <span class="tag natal">moon in 8th house</span>
+          <span class="tag natal">venus in 8th house</span>
+          <span class="tag natal">chiron in 8th house</span>
+          <span class="tag vertex">vertex in 8th house</span>
+        </td>
+        <td>8th house is a content cluster — all 8th house pages should interlink</td>
+      </tr>
+      <tr>
+        <td>venus in 8th house</td>
+        <td>
+          <span class="tag synastry">venus in 7th house synastry</span>
+          <span class="tag synastry">sun in 8th house synastry</span>
+          <span class="tag natal">moon in 8th house</span>
+          <span class="tag vertex">vertex in 8th house</span>
+        </td>
+        <td>8th house cluster + venus synastry cluster</td>
+      </tr>
+      <tr>
+        <td>what is my moon and rising sign</td>
+        <td>
+          <span class="tag calc">moon sign calculator</span>
+          <span class="tag calc">ascendent calculator</span>
+          <span class="tag calc">birth chart calculator</span>
+          <span class="tag combos">sun and moon rising signs meaning</span>
+        </td>
+        <td>Informational intent → push to calculators + explanation pages</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     URL STRUCTURE
+════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>Recommended URL Structure</h2>
+  <table class="slug-table">
+    <thead>
+      <tr><th>Page</th><th>URL Slug</th><th>Tier</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Homepage</td><td>/</td><td>0</td></tr>
+      <tr><td>Calculators Hub</td><td>/calculators/</td><td>1</td></tr>
+      <tr><td>Synastry Hub</td><td>/synastry/</td><td>1</td></tr>
+      <tr><td>Natal Chart Hub</td><td>/natal-chart/</td><td>1</td></tr>
+      <tr><td>Compatibility Hub</td><td>/compatibility/</td><td>1</td></tr>
+      <tr><td>Sun &amp; Moon Combos Hub</td><td>/sun-moon-combos/</td><td>1</td></tr>
+      <tr><td>Vertex &amp; Part of Fortune Hub</td><td>/vertex-part-of-fortune/</td><td>1</td></tr>
+      <tr><td>birth chart calculator</td><td>/calculators/birth-chart-calculator/</td><td>2</td></tr>
+      <tr><td>love compatibility calculator</td><td>/calculators/love-compatibility-calculator/</td><td>2</td></tr>
+      <tr><td>moon sign calculator</td><td>/calculators/moon-sign-calculator/</td><td>2</td></tr>
+      <tr><td>venus sign calculator</td><td>/calculators/venus-sign-calculator/</td><td>2</td></tr>
+      <tr><td>lilith calculator</td><td>/calculators/lilith-calculator/</td><td>2</td></tr>
+      <tr><td>vertex calculator astrology</td><td>/calculators/vertex-calculator/</td><td>2</td></tr>
+      <tr><td>part of fortune calculator</td><td>/calculators/part-of-fortune-calculator/</td><td>2</td></tr>
+      <tr><td>north node calculator</td><td>/calculators/north-node-calculator/</td><td>2</td></tr>
+      <tr><td>chiron calculator</td><td>/calculators/chiron-calculator/</td><td>2</td></tr>
+      <tr><td>ascendent calculator</td><td>/calculators/ascendant-calculator/</td><td>2</td></tr>
+      <tr><td>sun sign calculator</td><td>/calculators/sun-sign-calculator/</td><td>2</td></tr>
+      <tr><td>synastry chart (overview)</td><td>/synastry/synastry-chart/</td><td>2</td></tr>
+      <tr><td>venus conjunct mars synastry</td><td>/synastry/venus-conjunct-mars/</td><td>3</td></tr>
+      <tr><td>venus trine pluto synastry</td><td>/synastry/venus-trine-pluto/</td><td>3</td></tr>
+      <tr><td>mars opposite venus synastry</td><td>/synastry/mars-opposite-venus/</td><td>3</td></tr>
+      <tr><td>venus trine mars synastry</td><td>/synastry/venus-trine-mars/</td><td>3</td></tr>
+      <tr><td>venus square mars synastry</td><td>/synastry/venus-square-mars/</td><td>3</td></tr>
+      <tr><td>moon trine venus synastry</td><td>/synastry/moon-trine-venus/</td><td>3</td></tr>
+      <tr><td>sun conjunct venus synastry</td><td>/synastry/sun-conjunct-venus/</td><td>3</td></tr>
+      <tr><td>vertex conjunct ascendant synastry</td><td>/synastry/vertex-conjunct-ascendant/</td><td>3</td></tr>
+      <tr><td>part of fortune conjunct moon synastry</td><td>/synastry/part-of-fortune-conjunct-moon/</td><td>3</td></tr>
+      <tr><td>mars in 7th house synastry</td><td>/synastry/mars-in-7th-house/</td><td>3</td></tr>
+      <tr><td>moon in 7th house synastry</td><td>/synastry/moon-in-7th-house/</td><td>3</td></tr>
+      <tr><td>venus in 7th house synastry</td><td>/synastry/venus-in-7th-house/</td><td>3</td></tr>
+      <tr><td>mars in 1st house synastry</td><td>/synastry/mars-in-1st-house/</td><td>3</td></tr>
+      <tr><td>sun in 8th house synastry</td><td>/synastry/sun-in-8th-house/</td><td>3</td></tr>
+      <tr><td>mars in 12th house synastry</td><td>/synastry/mars-in-12th-house/</td><td>3</td></tr>
+      <tr><td>sun in 12th house synastry</td><td>/synastry/sun-in-12th-house/</td><td>3</td></tr>
+      <tr><td>mars in 8th house synastry</td><td>/synastry/mars-in-8th-house/</td><td>3</td></tr>
+      <tr><td>moon in 1st house synastry</td><td>/synastry/moon-in-1st-house/</td><td>3</td></tr>
+      <tr><td>moon in 5th house synastry</td><td>/synastry/moon-in-5th-house/</td><td>3</td></tr>
+      <tr><td>moon in 4th house synastry</td><td>/synastry/moon-in-4th-house/</td><td>3</td></tr>
+      <tr><td>mars in 5th house synastry</td><td>/synastry/mars-in-5th-house/</td><td>3</td></tr>
+      <tr><td>moon in 11th house synastry</td><td>/synastry/moon-in-11th-house/</td><td>3</td></tr>
+      <tr><td>mars in 4th house synastry</td><td>/synastry/mars-in-4th-house/</td><td>3</td></tr>
+      <tr><td>saturn in 12th house synastry</td><td>/synastry/saturn-in-12th-house/</td><td>3</td></tr>
+      <tr><td>venus in 12th house synastry</td><td>/synastry/venus-in-12th-house/</td><td>3</td></tr>
+      <tr><td>mars in 2nd house synastry</td><td>/synastry/mars-in-2nd-house/</td><td>3</td></tr>
+      <tr><td>saturn in 8th house synastry</td><td>/synastry/saturn-in-8th-house/</td><td>3</td></tr>
+      <tr><td>moon in 3rd house synastry</td><td>/synastry/moon-in-3rd-house/</td><td>3</td></tr>
+      <tr><td>moon in 10th house synastry</td><td>/synastry/moon-in-10th-house/</td><td>3</td></tr>
+      <tr><td>venus in 10th house synastry</td><td>/synastry/venus-in-10th-house/</td><td>3</td></tr>
+      <tr><td>moon in 2nd house synastry</td><td>/synastry/moon-in-2nd-house/</td><td>3</td></tr>
+      <tr><td>saturn 7th house synastry</td><td>/synastry/saturn-in-7th-house/</td><td>3</td></tr>
+      <tr><td>venus in 1st house synastry</td><td>/synastry/venus-in-1st-house/</td><td>3</td></tr>
+      <tr><td>moon in the 9th house synastry</td><td>/synastry/moon-in-9th-house/</td><td>3</td></tr>
+      <tr><td>venus in 5th house synastry</td><td>/synastry/venus-in-5th-house/</td><td>3</td></tr>
+      <tr><td>lilith sign</td><td>/natal-chart/lilith-sign/</td><td>2</td></tr>
+      <tr><td>lilith in 10th house</td><td>/natal-chart/lilith-in-10th-house/</td><td>3</td></tr>
+      <tr><td>lilith in 8th house</td><td>/natal-chart/lilith-in-8th-house/</td><td>3</td></tr>
+      <tr><td>lilith in 7th house</td><td>/natal-chart/lilith-in-7th-house/</td><td>3</td></tr>
+      <tr><td>lilith in the 5th house</td><td>/natal-chart/lilith-in-5th-house/</td><td>3</td></tr>
+      <tr><td>lilith in 12th house</td><td>/natal-chart/lilith-in-12th-house/</td><td>3</td></tr>
+      <tr><td>vertex in 8th house</td><td>/natal-chart/vertex-in-8th-house/</td><td>3</td></tr>
+      <tr><td>venus in 8th house</td><td>/natal-chart/venus-in-8th-house/</td><td>3</td></tr>
+      <tr><td>chiron in 8th house</td><td>/natal-chart/chiron-in-8th-house/</td><td>3</td></tr>
+      <tr><td>moon in 8th house</td><td>/natal-chart/moon-in-8th-house/</td><td>3</td></tr>
+      <tr><td>mars conjunct ascendant natal</td><td>/natal-chart/mars-conjunct-ascendant/</td><td>3</td></tr>
+      <tr><td>pluto opposite ascendant</td><td>/natal-chart/pluto-opposite-ascendant/</td><td>3</td></tr>
+      <tr><td>jupiter opposite ascendant</td><td>/natal-chart/jupiter-opposite-ascendant/</td><td>3</td></tr>
+      <tr><td>uranus opposite ascendant natal</td><td>/natal-chart/uranus-opposite-ascendant/</td><td>3</td></tr>
+      <tr><td>neptune opposite ascendant natal</td><td>/natal-chart/neptune-opposite-ascendant/</td><td>3</td></tr>
+      <tr><td>venus square saturn natal</td><td>/natal-chart/venus-square-saturn/</td><td>3</td></tr>
+      <tr><td>mars opposition pluto</td><td>/natal-chart/mars-opposition-pluto/</td><td>3</td></tr>
+      <tr><td>aquarius venus</td><td>/natal-chart/aquarius-venus/</td><td>3</td></tr>
+      <tr><td>moon 12th house</td><td>/natal-chart/moon-in-12th-house/</td><td>3</td></tr>
+      <tr><td>moon in 6th house</td><td>/natal-chart/moon-in-6th-house/</td><td>3</td></tr>
+      <tr><td>lucky astrology placements</td><td>/natal-chart/lucky-astrology-placements/</td><td>3</td></tr>
+      <tr><td>what is my moon and rising sign</td><td>/natal-chart/moon-and-rising-sign/</td><td>2</td></tr>
+      <tr><td>taurus leo compatibility</td><td>/compatibility/taurus-leo/</td><td>3</td></tr>
+      <tr><td>scorpio and cancer compatibility</td><td>/compatibility/scorpio-cancer/</td><td>3</td></tr>
+      <tr><td>scorpio virgo compatibility chart</td><td>/compatibility/scorpio-virgo/</td><td>3</td></tr>
+      <tr><td>moon sign compatibility</td><td>/compatibility/moon-sign-compatibility/</td><td>2</td></tr>
+      <tr><td>taurus moon and scorpio moon</td><td>/compatibility/taurus-moon-scorpio-moon/</td><td>3</td></tr>
+      <tr><td>gemini moon and pisces moon compatibility</td><td>/compatibility/gemini-moon-pisces-moon/</td><td>3</td></tr>
+      <tr><td>scorpio moon pisces moon</td><td>/compatibility/scorpio-moon-pisces-moon/</td><td>3</td></tr>
+      <tr><td>scorpio moon and cancer moon compatibility</td><td>/compatibility/scorpio-moon-cancer-moon/</td><td>3</td></tr>
+      <tr><td>leo moon and sagittarius moon compatibility</td><td>/compatibility/leo-moon-sagittarius-moon/</td><td>3</td></tr>
+      <tr><td>taurus moon compatibility</td><td>/compatibility/taurus-moon-compatibility/</td><td>3</td></tr>
+      <tr><td>cancer moon and sagittarius moon compatibility</td><td>/compatibility/cancer-moon-sagittarius-moon/</td><td>3</td></tr>
+      <tr><td>aries moon and virgo moon compatibility</td><td>/compatibility/aries-moon-virgo-moon/</td><td>3</td></tr>
+      <tr><td>taurus sun scorpio moon</td><td>/sun-moon-combos/taurus-sun-scorpio-moon/</td><td>2</td></tr>
+      <tr><td>aries sun cancer moon</td><td>/sun-moon-combos/aries-sun-cancer-moon/</td><td>2</td></tr>
+      <tr><td>scorpio moon aries moon</td><td>/sun-moon-combos/scorpio-moon-aries-moon/</td><td>2</td></tr>
+      <tr><td>gemini sun cancer moon</td><td>/sun-moon-combos/gemini-sun-cancer-moon/</td><td>2</td></tr>
+      <tr><td>sun and moon rising signs meaning</td><td>/sun-moon-combos/sun-moon-rising-meaning/</td><td>2</td></tr>
+      <tr><td>scorpio moon traits</td><td>/sun-moon-combos/scorpio-moon-traits/</td><td>2</td></tr>
+      <tr><td>vertex in scorpio</td><td>/vertex-part-of-fortune/vertex-in-scorpio/</td><td>2</td></tr>
+      <tr><td>vertex in 8th house</td><td>/vertex-part-of-fortune/vertex-in-8th-house/</td><td>2</td></tr>
+      <tr><td>vertex conjunct ascendant synastry</td><td>/vertex-part-of-fortune/vertex-conjunct-ascendant/</td><td>2</td></tr>
+      <tr><td>part of fortune conjunct moon synastry</td><td>/vertex-part-of-fortune/part-of-fortune-conjunct-moon/</td><td>2</td></tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONTENT CLUSTER DIAGRAM (8TH HOUSE EXAMPLE)
+════════════════════════════════════════════════════════════ -->
+<div class="flow-section">
+  <h2>Key Content Clusters — Pages That Must Heavily Interlink</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px;">
+
+    <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="color:var(--natal);font-weight:700;font-size:0.82rem;margin-bottom:10px;">8th House Cluster (interlink all)</div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(155,89,182,0.15);color:var(--natal);border:1px solid var(--natal);">vertex in 8th house</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(155,89,182,0.15);color:var(--natal);border:1px solid var(--natal);">venus in 8th house</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(155,89,182,0.15);color:var(--natal);border:1px solid var(--natal);">chiron in 8th house</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(155,89,182,0.15);color:var(--natal);border:1px solid var(--natal);">moon in 8th house</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(74,144,226,0.15);color:var(--synastry);border:1px solid var(--synastry);">sun in 8th house synastry</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(74,144,226,0.15);color:var(--synastry);border:1px solid var(--synastry);">mars in 8th house synastry</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(74,144,226,0.15);color:var(--synastry);border:1px solid var(--synastry);">saturn in 8th house synastry</div></div>
+      <div style="font-size:0.67rem;color:#777;margin-top:8px;">Every 8th house page → sidebar/footer linking to all others in cluster</div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="color:var(--vertex);font-weight:700;font-size:0.82rem;margin-bottom:10px;">Vertex Cluster (interlink all)</div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(26,188,156,0.15);color:var(--vertex);border:1px solid var(--vertex);">vertex in scorpio</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(26,188,156,0.15);color:var(--vertex);border:1px solid var(--vertex);">vertex in 8th house</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(26,188,156,0.15);color:var(--vertex);border:1px solid var(--vertex);">vertex conjunct ascendant synastry</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(26,188,156,0.15);color:var(--vertex);border:1px solid var(--vertex);">part of fortune conjunct moon</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(76,175,80,0.15);color:var(--calc);border:1px solid var(--calc);">vertex calculator</div></div>
+      <div class="flow-row"><div class="flow-node" style="background:rgba(76,175,80,0.15);color:var(--calc);border:1px solid var(--calc);">part of fortune calculator</div></div>
+      <div style="font-size:0.67rem;color:#777;margin-top:8px;">Smallest category — all pages must link to each other + their calculators</div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="color:var(--natal);font-weight:700;font-size:0.82rem;margin-bottom:10px;">Lilith Cluster (hub + spokes)</div>
+      <div class="flow-row">
+        <div class="flow-node" style="background:rgba(155,89,182,0.25);color:var(--natal);border:2px solid var(--natal);font-weight:700;">lilith sign (HUB)</div>
+      </div>
+      <div style="margin-left:12px;margin-top:4px;border-left:2px solid rgba(155,89,182,0.4);padding-left:10px;display:flex;flex-direction:column;gap:4px;">
+        <div class="flow-node" style="background:rgba(155,89,182,0.1);color:var(--natal);border:1px solid var(--natal);font-size:0.68rem;padding:4px 8px;">lilith in 5th house</div>
+        <div class="flow-node" style="background:rgba(155,89,182,0.1);color:var(--natal);border:1px solid var(--natal);font-size:0.68rem;padding:4px 8px;">lilith in 7th house</div>
+        <div class="flow-node" style="background:rgba(155,89,182,0.1);color:var(--natal);border:1px solid var(--natal);font-size:0.68rem;padding:4px 8px;">lilith in 8th house</div>
+        <div class="flow-node" style="background:rgba(155,89,182,0.1);color:var(--natal);border:1px solid var(--natal);font-size:0.68rem;padding:4px 8px;">lilith in 10th house</div>
+        <div class="flow-node" style="background:rgba(155,89,182,0.1);color:var(--natal);border:1px solid var(--natal);font-size:0.68rem;padding:4px 8px;">lilith in 12th house</div>
+      </div>
+      <div class="flow-row" style="margin-top:6px;">
+        <div class="flow-node" style="background:rgba(76,175,80,0.15);color:var(--calc);border:1px solid var(--calc);font-size:0.68rem;padding:4px 8px;">lilith calculator → all</div>
+      </div>
+      <div style="font-size:0.67rem;color:#777;margin-top:8px;">Each house page links to: lilith sign (parent) + adjacent houses + calculator</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     IMPLEMENTATION GUIDE
+════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>Implementation Guide — Exactly How to Add Links</h2>
+  <div class="impl-grid">
+
+    <div class="impl-card">
+      <h3>Rule 1 — Every Page Links to Its Hub</h3>
+      <ul>
+        <li>Add a <strong>breadcrumb</strong> at the top: Home → Category Hub → Page</li>
+        <li>Add a <strong>"Related in [Category]" section</strong> at the bottom with 3–5 links to sibling pages</li>
+        <li>The hub page links down to every page in its group</li>
+        <li>No page should be more than <strong>3 clicks from the homepage</strong></li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <h3>Rule 2 — Calculators Are Link Magnets</h3>
+      <ul>
+        <li>Each calculator result page should have a <strong>"What does this mean?"</strong> section with contextual links</li>
+        <li>Example: Moon Sign Calculator result → link to that moon sign's compatibility and traits page</li>
+        <li>Add <strong>CTA buttons</strong> on calculator pages pointing to relevant content hubs</li>
+        <li>Every content page should link back to <strong>at least one calculator</strong></li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <h3>Rule 3 — Content Cluster Interlinks</h3>
+      <ul>
+        <li>All <strong>8th house pages</strong> get a "More 8th House Placements" widget linking to all 7 in the cluster</li>
+        <li>All <strong>Lilith pages</strong> get a "Lilith in Other Houses" nav section</li>
+        <li>All <strong>Vertex pages</strong> link to each other in a small sidebar block</li>
+        <li>All <strong>Moon synastry</strong> pages link to the Moon Sign Compatibility overview</li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <h3>Rule 4 — Compatibility ↔ Combos Cross-Links</h3>
+      <ul>
+        <li><strong>scorpio moon traits</strong> → link to all scorpio moon compat pages</li>
+        <li><strong>taurus sun scorpio moon</strong> → link to taurus moon compatibility</li>
+        <li><strong>scorpio and cancer compatibility</strong> → link to scorpio moon cancer moon compat</li>
+        <li>Add <strong>"You might also like"</strong> section on all combo pages pointing to matching compat pages</li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <h3>Rule 5 — Synastry ↔ Natal Bridges</h3>
+      <ul>
+        <li><strong>venus in 8th house</strong> (natal) → link to venus synastry pages and 8th house synastry pages</li>
+        <li><strong>mars in [house] synastry</strong> → link to natal mars conjunct ascendant and mars opposition pluto</li>
+        <li><strong>moon in [house] synastry</strong> → link to moon in 8th house / moon 12th house natal pages</li>
+        <li>Use anchor text like <strong>"natal meaning of…"</strong> vs <strong>"in synastry…"</strong></li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <h3>Rule 6 — Orphan Prevention Checklist</h3>
+      <ul>
+        <li>After publishing every page, verify it appears in <strong>at least 2 other pages' link lists</strong></li>
+        <li>Use a <strong>global footer</strong> linking to all 6 category hubs</li>
+        <li>Homepage must feature the <strong>6 hub cards + 3 featured calculators</strong></li>
+        <li>Run a monthly crawl (Screaming Frog / Ahrefs) to find pages with <strong>fewer than 3 inbound internal links</strong></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── FOOTER ────────────────────────────────────────────── -->
+<div style="text-align:center;padding:30px 20px;color:#555;font-size:0.72rem;border-top:1px solid var(--border);margin-top:10px;">
+  Total pages: 100 &nbsp;|&nbsp; Category hubs: 6 &nbsp;|&nbsp; Sub-hubs: 14 &nbsp;|&nbsp; Individual pages: 80 &nbsp;|&nbsp; Orphaned pages: 0
+  <br><span style="color:var(--home)">⇄</span> = page also cross-linked to at least one other category
+</div>
+
+</body>
+</html>
